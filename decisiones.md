@@ -114,17 +114,19 @@ Esto asegura que se pueda identificar rápidamente qué imagen usar en QA o PROD
 - **Conexión exitosa a MySQL** en ambos entornos.  
 - **Datos persistentes** después de reiniciar los contenedores gracias a los volúmenes.  
 
-Estos son los docker que tengo funcionando
+- Estos son los docker que tengo funcionando
 ![Imagen de docker con los contenedores](app/fotos/docker.png)
-Aca inserto en QA un juego
+- Aca inserto en QA un juego
 ![Imagen de docker con los contenedores](app/fotos/post%20juego.png)
 Elimino los contenedores
 ![Imagen de docker con los contenedores](app/fotos/elimino%20QA.png)
-Recreo los contenedores con:
-PS C:\Users\Julian\Documents\Programacion\IngSoft3\TP2\app> docker-compose up --build 
-Y por ultimo purueba de que sigue estando:
+- Recreo los contenedores con:
+```
+PS C:\Users\Julian\Documents\Programacion\IngSoft3\TP2\app> docker-compose up --build
+``` 
+- Y por ultimo purueba de que sigue estando:
 ![Imagen de docker con los contenedores](app/fotos/Get%20juegos.png)
-
+- Todas estas acciones fueron realizadas cronologicamente con postman 
 ---
 
 ## 9. Problemas y soluciones
