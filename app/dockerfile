@@ -1,0 +1,32 @@
+# ---------- ETAPA DE BUILD ----------
+FROM golang:1.23-alpine AS build
+
+
+# Definir directorio de trabajo
+WORKDIR /app
+
+# Copiar y descargar dependencias
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copiar el resto del código
+COPY . .
+
+# Compilar binario
+RUN go build -o main .
+
+# ---------- ETAPA DE RUN ----------
+FROM alpine:3.18
+
+WORKDIR /app
+
+# Copiar solo el binario compilado
+COPY --from=build /app/main .
+
+
+
+# Exponer puerto de la app
+EXPOSE 8000
+
+# Comando de ejecución
+CMD ["./main"]

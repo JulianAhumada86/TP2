@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  mysql-qa:
+    image: mysql:5.7
+    container_name: mysql-qa
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: video_games_qa
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user
+    volumes:
+      - mysql_qa_data:/var/lib/mysql
+      - ./scheme.sql:/docker-entrypoint-initdb.d/scheme.sql:ro  # inicializa la DB QA
+
+  mysql-prod:
+    image: mysql:5.7
+    container_name: mysql-prod
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: video_games_prod
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user
+    volumes:
+      - mysql_prod_data:/var/lib/mysql
+      - ./scheme.sql:/docker-entrypoint-initdb.d/scheme.sql:ro  # inicializa la DB PROD
+
+  app-qa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app-qa
+    depends_on:
+      - mysql-qa
+    env_file:
+      - .env.qa
+    ports:
+      - "8001:8000" # QA expuesta en localhost:8001
+
+  app-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app-prod
+    depends_on:
+      - mysql-prod
+    env_file:
+      - .env.prod
+    ports:
+      - "8002:8000" # PROD expuesta en localhost:8002
+
+volumes:
+  mysql_qa_data:
+  mysql_prod_data:
