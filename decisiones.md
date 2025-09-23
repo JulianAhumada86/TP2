@@ -106,3 +106,33 @@ julianahuma/videojuegos:v1
 Esto asegura que se pueda identificar rápidamente qué imagen usar en QA o PROD.
 
 ---
+
+## 8. Evidencia de funcionamiento
+- **Contenedores corriendo en QA y PROD**:  
+  - QA en `localhost:8001`  
+  - PROD en `localhost:8002`  
+- **Conexión exitosa a MySQL** en ambos entornos.  
+- **Datos persistentes** después de reiniciar los contenedores gracias a los volúmenes.  
+
+Estos son los docker que tengo funcionando
+![Imagen de docker con los contenedores](app/fotos/docker.png)
+Aca inserto en QA un juego
+![Imagen de docker con los contenedores](app/fotos/post%20juego.png)
+Elimino los contenedores
+![Imagen de docker con los contenedores](app/fotos/elimino%20QA.png)
+Recreo los contenedores con:
+PS C:\Users\Julian\Documents\Programacion\IngSoft3\TP2\app> docker-compose up --build 
+Y por ultimo purueba de que sigue estando:
+![Imagen de docker con los contenedores](app/fotos/Get%20juegos.png)
+
+---
+
+## 9. Problemas y soluciones
+- **Tamaño de la imagen inicial**: resolví esto con el **multi-stage build**.  
+- **Aislamiento de entornos**: asegurado mediante volúmenes separados y archivos `.env` distintos.  
+- **Inicialización de la base**: resuelto montando `scheme.sql` en `/docker-entrypoint-initdb.d/`.
+
+
+
+
+
