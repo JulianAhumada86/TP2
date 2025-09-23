@@ -1,37 +1,108 @@
-Como aplicacion base voy a usar el siguiente repositorio sacado de internet
-https://github.com/parzibyte/api_rest_go_mysql
-
-Esta todo subido al repo donde esta este archivo decisiones
-https://github.com/JulianAhumada86/TP2
-
-Elegí esta api porque es sencilla y esta en go, que es un lenguaje fresco que ya dockerice, por ende tengo experiencia y se los desafios a los que me puedo enfrentar. 
-
-Ahora paso a configurar mi entorno Docker de go. Use la misma version de go que uso en mi gomod y tambien use la tecnica multi stage para evitar tener tanto peso en mi imagen. Osea primero copie los archivos que tienen las dependencias, instale las dependencias y compile. Por ultimo solo copie el codigo ya compliado. 
-
-Expuse el puerto 8000 del contenedor, que es el que usa mi app de go.
-
-Use alphine linux porque es la de tamaño mas reducido. 
+# Decisiones de Diseño – TP2 Introducción a Docker
+IMPORTANTE: Todo este documento esta generado con ia, primero yo lo escribo con mis palabras y despues le pido que me lo ponga presentable y lo separe en puntos. 
 
 
-despues pase a subirlo a docker hub con la convencion:
-<usuario_dockerhub>/<nombre_del_repositorio>:<tag>
+## 1. Aplicación base
+Para este trabajo utilicé como punto de partida el repositorio público:  
+👉 [parzibyte/api_rest_go_mysql](https://github.com/parzibyte/api_rest_go_mysql)  
 
-y me quedo asi 
+Subí todo el código y configuraciones a mi propio repositorio:  
+👉 [JulianAhumada86/TP2](https://github.com/JulianAhumada86/TP2)  
+
+Elegí esta API porque:
+- Es **sencilla** y fácil de probar.
+- Está escrita en **Go**, un lenguaje moderno que ya había dockerizado anteriormente.
+- Al tener experiencia previa con Go, conozco sus desafíos y pude anticiparme a problemas.
+
+---
+
+## 2. Imagen Docker personalizada
+- Configuré un **multi-stage build** en el `Dockerfile`:
+  - **Stage 1:** compilo la aplicación con la misma versión de Go que se declara en el `go.mod`.
+  - **Stage 2:** copio únicamente el binario compilado a una imagen **Alpine Linux** para reducir el peso final.
+- Expuse el **puerto 8000**, que es el usado por la API.
+- Elegí **Alpine** porque es una distribución mínima y liviana, lo que ayuda a reducir el tamaño de la imagen.
+
+---
+
+## 3. Publicación en Docker Hub
+La imagen final la subí a mi cuenta de Docker Hub con la convención:  
+
+```
+<usuario_dockerhub>/<nombre_repositorio>:<tag>
+```
+
+En mi caso:
+```
 docker tag videojuegos:v1 julianahuma/videojuegos:v1
-y despues lo tagie y lo pushie.
+docker push julianahuma/videojuegos:v1
+```
 
-https://hub.docker.com/repository/docker/julianahuma/videojuegos/
+Repositorio en Docker Hub:  
+👉 [julianahuma/videojuegos](https://hub.docker.com/repository/docker/julianahuma/videojuegos)
 
+---
 
+## 4. Base de datos en contenedor
+Decidí usar **MySQL**, ya que era la base de datos incluida en la API original.  
+Configuré dos servicios distintos: `mysql-qa` y `mysql-prod`.
 
-los puntos 4 5 y 6 los hice juntos, ya que voy a crear dos volumenes persistentes, uno para qa y otro para prod. Asi mantengo al base de datos aislada. 
+Cada base:
+- Tiene su **propio volumen persistente** (`mysql_qa_data` y `mysql_prod_data`).
+- Se inicializa con un script SQL (`scheme.sql`) al momento de levantar el contenedor.
+- Usa variables de entorno para definir usuario, contraseña y base inicial.
 
-Elegi mysql porque es el que venia en la api.
+Esto garantiza que los datos persistan fuera del ciclo de vida del contenedor y que QA y PROD estén totalmente **aislados**.
 
-A la hora de usar variables de entorno ya tenia echo el codigo de vars.go, asi que solo necesitaba cargar mi .env dependiendo de si era prod o qa. Esto se lo hice en el docker compose.
+---
 
-En resumen arme el docker compse que levante los cuatro servicios necesarios, define los volumenes persistentes y sus puertos. Asi se podria ejecutar en cualquier maquina. 
+## 5. Variables de entorno y configuración QA/PROD
+La aplicación ya contaba con un archivo `vars.go` para leer configuración desde un archivo `.env`.  
+Aproveché esto y creé dos archivos separados:
 
+- `.env.qa` → para configuración del entorno QA.  
+- `.env.prod` → para configuración del entorno PROD.  
 
+En el `docker-compose.yml` usé la directiva `env_file` para que cada servicio cargue el archivo correspondiente.
 
-Para el punto 7 cree una version etiquetada. 
+De esta forma:
+- Ambos entornos usan **la misma imagen** de la aplicación.
+- La configuración varía únicamente por las variables de entorno (base de datos, usuario, log level, etc.).
+
+---
+
+## 6. docker-compose.yml
+Creé un archivo `docker-compose.yml` que levanta los **cuatro servicios**:
+
+- `mysql-qa`  
+- `mysql-prod`  
+- `app-qa` (expone puerto `8001`)  
+- `app-prod` (expone puerto `8002`)  
+
+Este archivo define:
+- Los volúmenes persistentes.  
+- Los puertos expuestos.  
+- La dependencia de cada app respecto a su base de datos.  
+
+Con esto se puede reproducir el entorno en cualquier máquina con el comando:
+
+```bash
+docker-compose up -d
+```
+
+---
+
+## 7. Versionado de imágenes
+Decidí usar la siguiente estrategia de versionado:
+- **`:latest`** o `:dev` → para desarrollo.  
+- **`vX.Y`** → para versiones estables.  
+
+Por ejemplo, la primera versión estable de mi aplicación quedó publicada como:
+
+```
+julianahuma/videojuegos:v1
+```
+
+Esto asegura que se pueda identificar rápidamente qué imagen usar en QA o PROD.
+
+---
